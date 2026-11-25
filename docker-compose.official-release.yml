@@ -1,0 +1,8 @@
+# Applied after the base and persistent-runtime Compose files.
+services:
+  node:
+    image: ${CHIPCOIN_OFFICIAL_IMAGE:?Verified official image is required}
+    build: !reset null
+  miner:
+    image: ${CHIPCOIN_OFFICIAL_IMAGE:?Verified official image is required}
+    build: !reset null

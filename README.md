@@ -20,7 +20,7 @@ cd chipcoin
 ./setup.sh
 ```
 
-It needs Git, Docker Engine/Desktop with Compose v2, and a recognized host architecture; it needs no host Python packages, compiler or Python headers. It builds the pinned Core from this checkout, then runs the wizard in a temporary setup container. It prints Compose build/start and verification commands, but starts no service. Mainnet is the default; Testnet and Devnet are explicit choices. See [the setup guide](docs/setup-wizard.md) and [validation status](docs/setup-wizard-validation.md).
+It needs Git, Docker Engine/Desktop with Compose v2, and a recognized host architecture; it needs no host Python packages, compiler or Python headers. Mainnet defaults to **Official Release** on AMD64: the launcher checks a repository-pinned SHA-256, imports the published Core image, and builds only a disposable wizard container from it. **Build from Source** remains an explicit choice, and is the default for Testnet and Devnet. The wizard prints startup and verification commands but starts no service. See [the setup guide](docs/setup-wizard.md) and [validation status](docs/setup-wizard-validation.md).
 
 The advanced host-Python wizard remains available as `python3 scripts/setup/wizard.py`. To generate/import PQ wallets with it, use an isolated `.venv` with the native extension installed. The Docker-first path performs wallet generation inside the verified image.
 
@@ -481,7 +481,7 @@ The wizard can now prepare:
 - a miner
 - a reward-participating node with prewired `REWARD_NODE_AUTO_*` env values
 
-Mainnet is the default wizard path. The Docker-first flow writes the environment file under the selected network's persistent `config/` directory. Select Testnet or Devnet explicitly and use the exact Compose commands printed by the wizard. The advanced host-Python path retains its existing `.env.mainnet` / `.env` / `.env.devnet` conventions.
+Mainnet is the default wizard path. On AMD64 its Official Release mode imports the pinned v0.1.2 image without compiling Core; Build from Source remains selectable. The Docker-first flow writes the environment file under the selected network's persistent `config/` directory. Select Testnet or Devnet explicitly and use the exact Compose commands printed by the wizard. The advanced host-Python path retains its existing `.env.mainnet` / `.env` / `.env.devnet` conventions. `git pull` updates source files only, not a running Docker container.
 
 For reward-node operators on the public testnet, the wizard assumes the bootstrap funding source is the faucet path or another funded testnet wallet. Registration still requires CHC because reward-node participation is an on-chain paid action.
 

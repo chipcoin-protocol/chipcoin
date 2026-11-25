@@ -28,6 +28,7 @@ if not IN_SETUP_CONTAINER and str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
 from chipcoin.config import MAINNET_CONFIG, get_network_config  # noqa: E402
+from chipcoin import __version__ as CORE_VERSION  # noqa: E402
 from chipcoin.consensus.genesis import GENESIS_MESSAGE, canonical_genesis_block  # noqa: E402
 
 
@@ -216,15 +217,22 @@ def _run_wizard() -> int:
         "node",
     )
     role = "node" if selected_role == "reward-node" else selected_role
-    network = _ask_choice(
-        "Which network do you want to use?",
-        {
-            "mainnet": "Mainnet (ML-DSA-44 only)",
-            "devnet": "Devnet",
-            "testnet": "Public testnet candidate",
-        },
-        "mainnet",
-    )
+    network = os.environ.get("CHIPCOIN_SETUP_SELECTED_NETWORK") if IN_SETUP_CONTAINER else None
+    if network is None:
+        network = _ask_choice(
+            "Which network do you want to use?",
+            {
+                "mainnet": "Mainnet (ML-DSA-44 only)",
+                "devnet": "Devnet",
+                "testnet": "Public testnet candidate",
+            },
+            "mainnet",
+        )
+    if network not in {"mainnet", "testnet", "devnet"}:
+        _die("Unsupported network selection.")
+    if os.environ.get("CHIPCOIN_SETUP_INSTALL_MODE") == "official" and network != "mainnet":
+        _die("The verified Official Release image is available for Mainnet only.")
+    print(f"Selected network: {network}")
     if network == "mainnet":
         _require_verified_mainnet_core()
     if SETUP_STORAGE_BASE:
@@ -1516,12 +1524,22 @@ def _print_success(
     compose_base = f"docker compose {env_file_arg} -f {shlex.quote(str(host_repo / 'docker-compose.yml'))}"
     if SETUP_STORAGE_BASE:
         compose_base += f" -f {shlex.quote(str(host_repo / 'docker-compose.setup-runtime.yml'))}"
-    compose_up_background = f"{compose_base} up -d {command_suffix}".strip()
+    install_mode = os.environ.get("CHIPCOIN_SETUP_INSTALL_MODE", "source")
+    if install_mode == "official":
+        official_image = os.environ.get("CHIPCOIN_OFFICIAL_IMAGE", "")
+        if not official_image:
+            _die("Verified Official Release image is missing.")
+        compose_base = f"CHIPCOIN_OFFICIAL_IMAGE={shlex.quote(official_image)} {compose_base} -f {shlex.quote(str(host_repo / 'docker-compose.official-release.yml'))}"
+    compose_up_background = f"{compose_base} up -d {'--no-build ' if install_mode == 'official' else ''}{command_suffix}".strip()
 
     print()
     print("Setup completed successfully.")
     print(f"Role: {role}")
     print(f"Network: {network}")
+    print(f"Core version: {CORE_VERSION}")
+    print(f"Installation mode: {'Official Release' if install_mode == 'official' else 'Build from Source'}")
+    print(f"Release tag: {os.environ.get('CHIPCOIN_SETUP_RELEASE_TAG') or 'not applicable'}")
+    print(f"Core commit: {os.environ.get('CHIPCOIN_SETUP_CORE_REVISION') or 'current checkout'}")
     print(f"Environment file: {env_path}")
     if miner_wallet_path is not None and miner_wallet_address is not None:
         print(f"Miner wallet file: {miner_wallet_path}")
@@ -1626,8 +1644,11 @@ def _print_success(
         )
     print()
     print("Next commands:")
-    print(f"  {compose_base} build {command_suffix}")
-    print(f"  {compose_up_background}")
+    if install_mode == "official":
+        print(f"  {compose_up_background}")
+    else:
+        print(f"  {compose_base} build {command_suffix}")
+        print(f"  {compose_up_background}")
     if service_role in {"node", "both"}:
         print(f"  curl -fsS 'http://127.0.0.1:{env_values['NODE_HTTP_PUBLISH_PORT']}/v1/status'")
     if service_role in {"node", "both"}:

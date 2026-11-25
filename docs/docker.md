@@ -7,7 +7,7 @@ This repository uses Docker Compose as the public runtime path for:
 
 The browser wallet is built separately and connects to the node HTTP API.
 
-From a fresh clone, `./setup.sh` prepares the selected role without host Python packages, a compiler or headers. The launcher builds the pinned Core and a disposable setup image, then runs the wizard inside Docker. It does not start services. See `docs/setup-wizard.md` for the advanced host-Python route.
+From a fresh clone, `./setup.sh` prepares the selected role without host Python packages, a compiler or headers. Mainnet AMD64 defaults to the checksum-pinned official release image; Build from Source remains available. The launcher builds a disposable setup image from the selected Core image, then runs the wizard inside Docker. It does not start services. See `docs/setup-wizard.md` for release verification, updates and the advanced host-Python route.
 
 ## Public Compose Files
 
@@ -16,6 +16,9 @@ From a fresh clone, `./setup.sh` prepares the selected role without host Python 
 
 - `docker-compose.setup-runtime.yml`
   Applied only by newly installed Docker-first setups; mounts the selected persistent `runtime/` directory and allows the host UID/GID to own new data. The existing base Compose layout is unchanged.
+
+- `docker-compose.official-release.yml`
+  Applied after the two files above when Official Release is selected. It sets the verified image for node and miner and removes their build definitions. The printed `up --no-build` command cannot silently rebuild Core.
 
 - `docker-compose.override.yml`
   Optional local-only customization file. It is ignored by git and is applied automatically by `docker compose` when present.
@@ -60,7 +63,7 @@ New installation (Mainnet node only):
 ./setup.sh
 ```
 
-The wizard prints exact Compose build/start commands with the correct environment file and runtime override. It does not start services. To use the manual Mainnet template, copy
+The wizard prints exact Compose commands with the correct environment file and overrides. Official Release uses the imported image and `--no-build`; Build from Source prints the existing build command. It does not start services. To use the manual Mainnet template, copy
 `.env.mainnet.example` to `.env.mainnet` and prepare its runtime paths first.
 
 After generating and backing up a miner wallet, start the miner explicitly:

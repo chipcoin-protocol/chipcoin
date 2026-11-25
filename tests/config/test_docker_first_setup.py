@@ -39,6 +39,24 @@ def test_network_roots_are_separate_and_mainnet_is_pq(monkeypatch, tmp_path):
     w._check_pq_backend()
 
 
+def test_official_release_prints_no_build_command(monkeypatch, tmp_path, capsys):
+    # The printed command must use the official image and prevent implicit builds.
+    w = wizard(monkeypatch, tmp_path)
+    monkeypatch.setenv("CHIPCOIN_SETUP_INSTALL_MODE", "official")
+    monkeypatch.setenv("CHIPCOIN_OFFICIAL_IMAGE", f"chipcoin-mainnet-core:{'12e4dbc8974bd76885e30e6dacdf1b7be898e126'}")
+    monkeypatch.setenv("CHIPCOIN_SETUP_RELEASE_TAG", "mainnet-v0.1.2")
+    monkeypatch.setenv("CHIPCOIN_SETUP_CORE_REVISION", "12e4dbc8974bd76885e30e6dacdf1b7be898e126")
+    values = dict(w.DEFAULTS)
+    w._apply_network_defaults(values, "mainnet")
+    w._print_success("node", "mainnet", "background", tmp_path / "mainnet/config/.env",
+                     None, None, None, None, None, False, "quick", values, [])
+    printed = capsys.readouterr().out
+    assert "mainnet-v0.1.2" in printed
+    assert "docker-compose.official-release.yml" in printed
+    assert "up -d --no-build node" in printed
+    assert " build node" not in printed
+
+
 def test_atomic_wallet_create_and_reuse_without_overwrite(monkeypatch, tmp_path):
     w = wizard(monkeypatch, tmp_path)
     w._prepare_storage_root(tmp_path / "mainnet")
