@@ -1012,7 +1012,12 @@ def test_cli_list_peers_and_peer_detail_show_protocol_error_class() -> None:
         assert list_code == 0
         assert detail_code == 0
         assert len(list_payload) == 1
-        assert list_payload[0] == detail_payload
+        # These commands sample the remaining ban time separately. Its value
+        # may decrease between calls even when both describe the same peer.
+        assert list_payload[0]["ban_remaining_seconds"] >= detail_payload["ban_remaining_seconds"] > 0
+        assert {key: value for key, value in list_payload[0].items() if key != "ban_remaining_seconds"} == {
+            key: value for key, value in detail_payload.items() if key != "ban_remaining_seconds"
+        }
         assert list_payload[0]["host"] == "127.0.0.1"
         assert list_payload[0]["port"] == 18444
         assert list_payload[0]["network"] == "mainnet"
