@@ -104,23 +104,32 @@ class TCPTransport(Transport):
     async def receive(self) -> bytes:
         """Receive a complete framed message using the header length field."""
 
+        async def read_part(size: int, *, allow_idle_timeout: bool) -> bytes:
+            # wait_for cancels its read task on a genuine deadline. A TimeoutError
+            # raised by StreamReader itself leaves that task completed instead;
+            # treating the stored exception as idle would spin indefinitely.
+            error_getter = getattr(self.reader, "exception", None)
+            stored_error = error_getter() if callable(error_getter) else None
+            if stored_error is not None:
+                raise ConnectionClosedError("Peer stream failed while reading frame.") from stored_error
+            read_task = asyncio.create_task(self.reader.readexactly(size))
+            try:
+                return await asyncio.wait_for(read_task, timeout=self.read_timeout)
+            except TimeoutError as exc:
+                buffer = getattr(self.reader, "_buffer", None)
+                if read_task.cancelled() and allow_idle_timeout and buffer is not None and len(buffer) == 0:
+                    raise TransportTimeoutError("Timed out while receiving data from peer.") from exc
+                raise ConnectionClosedError("Peer stream timed out during a partial frame or failed.") from exc
+
         try:
-            header = await asyncio.wait_for(
-                self.reader.readexactly(FRAME_HEADER_SIZE),
-                timeout=self.read_timeout,
-            )
+            header = await read_part(FRAME_HEADER_SIZE, allow_idle_timeout=True)
             payload_length = int.from_bytes(header[16:20], byteorder="little", signed=False)
             if payload_length > MAX_P2P_FRAME_PAYLOAD_SIZE:
                 raise TransportError(
                     f"P2P frame payload exceeds maximum size: "
                     f"{payload_length} > {MAX_P2P_FRAME_PAYLOAD_SIZE} bytes."
                 )
-            payload = await asyncio.wait_for(
-                self.reader.readexactly(payload_length),
-                timeout=self.read_timeout,
-            )
-        except TimeoutError as exc:
-            raise TransportTimeoutError("Timed out while receiving data from peer.") from exc
+            payload = await read_part(payload_length, allow_idle_timeout=False)
         except asyncio.IncompleteReadError as exc:
             raise ConnectionClosedError("Peer connection closed while reading frame.") from exc
         except (ConnectionError, OSError) as exc:

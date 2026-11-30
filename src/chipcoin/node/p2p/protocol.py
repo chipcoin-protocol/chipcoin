@@ -245,8 +245,6 @@ class PeerProtocol:
             while not self.state.closed:
                 try:
                     frame = await self.transport.receive()
-                    message = decode_message(frame, expected_magic=self.identity.network_magic)
-                    await self.handle_message(message)
                 except TransportTimeoutError as exc:
                     if self.state.handshake_complete and not self.state.closed:
                         # Once the session is established, idle reads are not fatal by themselves.
@@ -255,6 +253,8 @@ class PeerProtocol:
                         continue
                     await self.close(reason=str(exc), error=exc)
                     return
+                message = decode_message(frame, expected_magic=self.identity.network_magic)
+                await self.handle_message(message)
         except asyncio.CancelledError:
             return
         except (P2PError, TransportError) as exc:
