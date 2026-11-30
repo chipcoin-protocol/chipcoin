@@ -829,13 +829,19 @@ def test_runtime_recovers_multiple_outbound_peers_after_total_loss() -> None:
 
 
 def test_runtime_classifies_handshake_timeout() -> None:
-    async def silent_peer(reader, writer):
-        await asyncio.sleep(1.0)
-        writer.close()
-        await writer.wait_closed()
-
     async def scenario() -> None:
         with TemporaryDirectory() as tempdir:
+            release_peer = asyncio.Event()
+
+            async def silent_peer(reader, writer):
+                try:
+                    # Keep the peer connected until the classification is observed.
+                    # A timed close can overwrite the recorded handshake failure.
+                    await release_peer.wait()
+                finally:
+                    writer.close()
+                    await writer.wait_closed()
+
             service = _make_service(Path(tempdir) / "node.sqlite3", start_time=1_700_000_000)
             server = await asyncio.start_server(silent_peer, "127.0.0.1", 0)
             port = int(server.sockets[0].getsockname()[1])
@@ -860,6 +866,7 @@ def test_runtime_classifies_handshake_timeout() -> None:
                 )
             finally:
                 await runtime.stop()
+                release_peer.set()
                 server.close()
                 await server.wait_closed()
 
