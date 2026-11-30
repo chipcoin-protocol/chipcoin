@@ -61,6 +61,14 @@ class SessionState:
 class PeerProtocol:
     """Handle a single peer session over a transport."""
 
+    _MAX_RECORDED_ERRORS = 64
+    _MAX_ERROR_LENGTH = 512
+
+    def _record_error(self, message: str) -> None:
+        self.state.errors.append(message[:self._MAX_ERROR_LENGTH])
+        if len(self.state.errors) > self._MAX_RECORDED_ERRORS:
+            del self.state.errors[:-self._MAX_RECORDED_ERRORS]
+
     def __init__(
         self,
         *,
@@ -204,9 +212,9 @@ class PeerProtocol:
         if error is not None:
             self.state.error_causes.append(error)
         if reason is not None:
-            self.state.errors.append(reason)
+            self._record_error(reason)
         elif error is not None:
-            self.state.errors.append(str(error))
+            self._record_error(str(error))
         if self._reader_task is not None and self._reader_task is not asyncio.current_task():
             self._reader_task.cancel()
             try:
@@ -249,7 +257,7 @@ class PeerProtocol:
                     if self.state.handshake_complete and not self.state.closed:
                         # Once the session is established, idle reads are not fatal by themselves.
                         # Liveness is enforced by the runtime ping/pong loop instead.
-                        self.state.errors.append(str(exc))
+                        self._record_error(str(exc))
                         continue
                     await self.close(reason=str(exc), error=exc)
                     return
