@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from ..consensus.models import Block, BlockHeader
 from ..consensus.pow import calculate_next_work_required, header_work, verify_proof_of_work
 from ..consensus.validation import ContextualValidationError, StatelessValidationError
+from .diagnostics import INBOUND_FRAME_BYTES, PROBE
 from .messages import GetHeadersMessage
 
 
@@ -721,15 +722,33 @@ class SyncManager:
 
         parent_hash = block.header.previous_block_hash
         bucket = self._orphan_blocks.setdefault(parent_hash, {})
-        bucket[block.block_hash()] = block
+        block_hash = block.block_hash()
+        bucket[block_hash] = block
+        if PROBE is not None:
+            try:
+                PROBE.orphan_remember(block_hash, INBOUND_FRAME_BYTES.get())
+            except Exception:  # noqa: BLE001 - diagnostics cannot affect sync
+                pass
         self._orphan_blocks.move_to_end(parent_hash)
         while len(self._orphan_blocks) > self._MAX_ORPHAN_BLOCKS:
-            self._orphan_blocks.popitem(last=False)
+            _, evicted = self._orphan_blocks.popitem(last=False)
+            if PROBE is not None:
+                for child_hash in evicted:
+                    try:
+                        PROBE.orphan_forget(child_hash)
+                    except Exception:  # noqa: BLE001 - diagnostics cannot affect sync
+                        pass
 
     def _accept_pending_children(self, parent_hash: str) -> int:
         """Recursively accept orphan blocks whose parent just became known."""
 
         pending = self._orphan_blocks.pop(parent_hash, {})
+        if PROBE is not None:
+            for child_hash in pending:
+                try:
+                    PROBE.orphan_forget(child_hash)
+                except Exception:  # noqa: BLE001 - diagnostics cannot affect sync
+                    pass
         accepted = 0
         for child_hash in sorted(pending):
             child = pending[child_hash]

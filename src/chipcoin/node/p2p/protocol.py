@@ -6,6 +6,7 @@ import asyncio
 from dataclasses import dataclass, field
 
 from ...config import MAINNET_CONFIG
+from ..diagnostics import BROADCAST_SCOPE, INBOUND_FRAME_BYTES, PROBE
 from ..messages import (
     EmptyPayload,
     MessageEnvelope,
@@ -186,7 +187,23 @@ class PeerProtocol:
     async def send_message(self, message: MessageEnvelope) -> None:
         """Encode and send a message over the transport."""
 
-        await self.transport.send(encode_message(message, magic=self.identity.network_magic))
+        frame = encode_message(message, magic=self.identity.network_magic)
+        broadcast = PROBE is not None and BROADCAST_SCOPE.get()
+        tracked = False
+        if PROBE is not None:
+            try:
+                PROBE.payload_start("outbound", len(frame), broadcast=broadcast)
+                tracked = True
+            except Exception:  # noqa: BLE001 - diagnostics cannot affect P2P
+                pass
+        try:
+            await self.transport.send(frame)
+        finally:
+            if tracked:
+                try:
+                    PROBE.payload_end("outbound", len(frame), broadcast=broadcast)
+                except Exception:  # noqa: BLE001 - diagnostics cannot affect P2P
+                    pass
 
     async def ping(self, nonce: int, *, timeout: float = 5.0) -> None:
         """Send a ping and wait for the matching pong."""
@@ -261,8 +278,25 @@ class PeerProtocol:
                         continue
                     await self.close(reason=str(exc), error=exc)
                     return
-                message = decode_message(frame, expected_magic=self.identity.network_magic)
-                await self.handle_message(message)
+                token = INBOUND_FRAME_BYTES.set(len(frame)) if PROBE is not None else None
+                tracked = False
+                if PROBE is not None:
+                    try:
+                        PROBE.payload_start("inbound", len(frame))
+                        tracked = True
+                    except Exception:  # noqa: BLE001 - diagnostics cannot affect P2P
+                        pass
+                try:
+                    message = decode_message(frame, expected_magic=self.identity.network_magic)
+                    await self.handle_message(message)
+                finally:
+                    if token is not None:
+                        INBOUND_FRAME_BYTES.reset(token)
+                    if tracked:
+                        try:
+                            PROBE.payload_end("inbound", len(frame))
+                        except Exception:  # noqa: BLE001 - diagnostics cannot affect P2P
+                            pass
         except asyncio.CancelledError:
             return
         except (P2PError, TransportError) as exc:

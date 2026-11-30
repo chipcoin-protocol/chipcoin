@@ -8,6 +8,7 @@ import hashlib
 import ipaddress
 import json
 import logging
+import math
 import os
 import secrets
 import signal
@@ -36,6 +37,7 @@ from ..interfaces.http_api import (
 )
 from ..utils.logging import configure_logging
 from ..wallet.signer import TransactionSigner, wallet_key_from_mldsa44_seed, wallet_key_from_private_key
+from .diagnostics import PROBE, broadcast_scope
 from .p2p.errors import (
     BlockRequestStalledError,
     DuplicateConnectionError,
@@ -302,6 +304,14 @@ class NodeRuntime:
         self.max_peer_aliases_per_node_id = max(1, max_peer_aliases_per_node_id)
         self.inbound_handshake_rate_limit_per_minute = max(1, inbound_handshake_rate_limit_per_minute)
         self.memory_metrics_interval_seconds = max(0.0, float(memory_metrics_interval_seconds))
+        self._p0_diagnostic_interval_seconds = 5.0
+        if PROBE is not None:
+            try:
+                interval = float(os.getenv("CHIPCOIN_P0_DIAGNOSTICS_INTERVAL", "5"))
+                if math.isfinite(interval) and 1.0 <= interval <= 60.0:
+                    self._p0_diagnostic_interval_seconds = interval
+            except ValueError:
+                pass
         self.tracemalloc_enabled = tracemalloc_enabled
         self.tracemalloc_top_limit = max(1, tracemalloc_top_limit)
         self.min_stable_session_seconds = max(1.0, min_stable_session_seconds)
@@ -441,6 +451,8 @@ class NodeRuntime:
             self._spawn_task(self._reward_automation_loop(), "reward-automation-loop", category="reward")
         if self.memory_metrics_interval_seconds > 0:
             self._spawn_task(self._memory_metrics_loop(), "memory-metrics-loop", category="metrics")
+        if PROBE is not None:
+            self._spawn_task(self._p0_diagnostics_loop(), "p0-diagnostics-loop", category="diagnostics")
 
     def _enable_stack_dump_signal(self) -> None:
         """Allow operators to dump Python stacks with SIGUSR1 during live incidents."""
@@ -2043,15 +2055,16 @@ class NodeRuntime:
         if not items:
             return
         message = MessageEnvelope(command="inv", payload=InvMessage(items=items))
-        for session in list(self._sessions):
-            if session is exclude or session.state.closed or not session.state.handshake_complete:
-                continue
-            try:
-                await session.send_message(message)
-            except Exception:
-                error = ProtocolError("broadcast failed")
-                await session.close(reason=str(error), error=error)
-                await self._drop_session(session)
+        with broadcast_scope(len(items)):
+            for session in list(self._sessions):
+                if session is exclude or session.state.closed or not session.state.handshake_complete:
+                    continue
+                try:
+                    await session.send_message(message)
+                except Exception:
+                    error = ProtocolError("broadcast failed")
+                    await session.close(reason=str(error), error=error)
+                    await self._drop_session(session)
 
     async def _announce_current_mempool(self, session: PeerProtocol) -> None:
         """Announce currently staged mempool transactions to one peer."""
@@ -2087,6 +2100,7 @@ class NodeRuntime:
         failure_count = 0
         last_warning_at = -60.0
         while self._running:
+            started = asyncio.get_running_loop().time() if PROBE is not None else 0.0
             try:
                 await self._expire_stalled_block_requests()
                 await self._drive_header_sync()
@@ -2127,6 +2141,11 @@ class NodeRuntime:
                 except Exception as marker_exc:  # noqa: BLE001 - preserve scheduler continuity
                     if warn_now:
                         self.logger.error("degraded sync status could not be published: %s", marker_exc)
+            if PROBE is not None:
+                try:
+                    PROBE.scheduler_iteration((asyncio.get_running_loop().time() - started) * 1000)
+                except Exception:  # noqa: BLE001 - diagnostics cannot stop sync
+                    pass
             await asyncio.sleep(self.sync_scheduler_interval)
 
     async def _drive_header_sync(self) -> None:
@@ -3909,6 +3928,23 @@ class NodeRuntime:
                 self.logger.debug("runtime memory metrics failed: %s", exc, exc_info=True)
             await asyncio.sleep(self.memory_metrics_interval_seconds)
 
+    async def _p0_diagnostics_loop(self) -> None:
+        """Sample opt-in fixed-cardinality diagnostics independently every 5 s by default."""
+
+        loop = asyncio.get_running_loop()
+        expected_wake = loop.time()
+        while self._running:
+            started = loop.time()
+            try:
+                PROBE.event_loop_lag(max(0.0, started - expected_wake) * 1000)
+                values = self._p0_diagnostic_snapshot()
+                values["sample_duration_ms"] = round((loop.time() - started) * 1000, 3)
+                self.logger.info("p0 diagnostic metrics %s", json.dumps(values, sort_keys=True))
+            except Exception as exc:  # noqa: BLE001 - diagnostics cannot stop runtime
+                self.logger.debug("p0 diagnostic sample failed: %s", exc)
+            expected_wake = started + self._p0_diagnostic_interval_seconds
+            await asyncio.sleep(max(0.0, expected_wake - loop.time()))
+
     def _log_memory_metrics(self) -> None:
         """Emit one structured runtime memory metrics line."""
 
@@ -3946,6 +3982,71 @@ class NodeRuntime:
             metrics["pq_metrics"]["pq_orphan"],
         )
         self._log_tracemalloc_growth()
+
+    def _p0_diagnostic_snapshot(self) -> dict[str, object]:
+        """Collect bounded aggregates without retaining peer or payload objects."""
+
+        values: dict[str, object] = PROBE.snapshot() if PROBE is not None else {}
+        write_total = write_max = read_total = read_max = 0
+        active_sessions = reader_tasks = handshake_tasks = session_errors = pong_waiters = 0
+        header_downloads = session_block_requests = 0
+        for session, handle in self._sessions.items():
+            if session.state.closed:
+                continue
+            active_sessions += 1
+            reader_task = getattr(session, "_reader_task", None)
+            callback_task = getattr(session, "_handshake_callback_task", None)
+            reader_tasks += int(reader_task is not None and not reader_task.done())
+            handshake_tasks += int(callback_task is not None and not callback_task.done())
+            session_errors += len(getattr(session.state, "errors", ())) + len(getattr(session.state, "error_causes", ()))
+            pong_waiters += len(getattr(session, "_pong_waiters", ()))
+            header_downloads += int(getattr(handle, "headers_sync_active", False))
+            session_block_requests += len(getattr(handle, "inflight_block_hashes", ()))
+            transport = session.transport
+            writer_transport = getattr(transport.writer, "transport", None)
+            if writer_transport is not None:
+                size = writer_transport.get_write_buffer_size()
+                write_total += size
+                write_max = max(write_max, size)
+            read_buffer = getattr(transport.reader, "_buffer", None)
+            if read_buffer is not None:
+                size = len(read_buffer)
+                read_total += size
+                read_max = max(read_max, size)
+        orphan_parents = len(self.sync_manager._orphan_blocks)
+        orphan_children = sum(len(bucket) for bucket in self.sync_manager._orphan_blocks.values())
+        rss_kib = anon_kib = None
+        try:
+            with open("/proc/self/status", encoding="utf-8") as status:
+                for line in status:
+                    if line.startswith("VmRSS:"):
+                        rss_kib = int(line.split()[1])
+                    elif line.startswith("RssAnon:"):
+                        anon_kib = int(line.split()[1])
+        except (OSError, ValueError, IndexError):
+            pass
+        values.update(
+            process_rss_kib=rss_kib,
+            process_anon_rss_kib=anon_kib,
+            p2p_write_buffer_bytes_total=write_total,
+            p2p_write_buffer_bytes_max=write_max,
+            p2p_reader_buffer_bytes_total=read_total,
+            p2p_reader_buffer_bytes_max=read_max,
+            p2p_active_sessions=active_sessions,
+            p2p_reader_tasks=reader_tasks,
+            p2p_handshake_callback_tasks=handshake_tasks,
+            p2p_session_error_entries=session_errors,
+            p2p_pong_waiters=pong_waiters,
+            orphan_parents=orphan_parents,
+            orphan_children=orphan_children,
+            orphan_wire_untracked_children=max(0, orphan_children - int(values.get("orphan_wire_count_tracked", 0))),
+            header_download_sessions=header_downloads,
+            block_download_requests=len(self.sync_manager._inflight_blocks),
+            session_block_request_hashes=session_block_requests,
+            asyncio_tasks_total=self._asyncio_task_count(),
+            asyncio_tasks_by_category=self._task_counts_by_category() if hasattr(self, "_task_categories") else {},
+        )
+        return values
 
     def runtime_memory_metrics(self) -> dict[str, object]:
         """Return bounded runtime lifecycle and memory diagnostics."""

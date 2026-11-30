@@ -13,6 +13,8 @@ import sys
 import threading
 import time
 
+from ..node.diagnostics import PROBE
+
 
 logger = logging.getLogger(__name__)
 _WRITE_METRICS: dict[int, "SQLiteWriteMetrics"] = {}
@@ -28,13 +30,24 @@ class LockedSQLiteCursor(sqlite3.Cursor):
         self._position = 0
 
     def execute(self, *args, **kwargs):
-        with self._chipcoin_lock:
-            self._rows = None
-            self._position = 0
-            super().execute(*args, **kwargs)
-            if self.description is not None:
-                self._rows = super().fetchall()
-            return self
+        probe = PROBE
+        started = time.perf_counter() if probe is not None else 0.0
+        materialized_rows = 0
+        try:
+            with self._chipcoin_lock:
+                self._rows = None
+                self._position = 0
+                super().execute(*args, **kwargs)
+                if self.description is not None:
+                    self._rows = super().fetchall()
+                    materialized_rows = len(self._rows)
+                return self
+        finally:
+            if probe is not None:
+                try:
+                    probe.sqlite_query((time.perf_counter() - started) * 1000, materialized_rows)
+                except Exception:  # noqa: BLE001 - diagnostics cannot affect SQLite
+                    pass
 
     def executemany(self, *args, **kwargs):
         with self._chipcoin_lock:

@@ -17,6 +17,7 @@ from ..config import get_network_config, require_startable_network
 from ..consensus.validation import ValidationError
 from ..crypto.addresses import is_valid_address
 from ..node.service import NodeService
+from ..node.diagnostics import PROBE
 from ..utils.logging import configure_logging
 from .presenters import format_tip, format_transaction_lookup
 
@@ -95,6 +96,11 @@ class HttpApiApp:
         origin = environ.get("HTTP_ORIGIN")
         started_at = time.perf_counter()
         status_code = 500
+        if PROBE is not None:
+            try:
+                PROBE.http_start()
+            except Exception:  # noqa: BLE001 - diagnostics cannot affect HTTP
+                pass
 
         def start_response_with_status(status: str, headers: list[tuple[str, str]], exc_info=None):
             nonlocal status_code
@@ -128,6 +134,11 @@ class HttpApiApp:
             )
         finally:
             duration_ms = (time.perf_counter() - started_at) * 1000
+            if PROBE is not None:
+                try:
+                    PROBE.http_end(duration_ms)
+                except Exception:  # noqa: BLE001 - diagnostics cannot affect HTTP
+                    pass
             target = path if not query_string else f"{path}?{query_string}"
             self._log_request(method=method, target=target, status_code=status_code, duration_ms=duration_ms)
 
@@ -601,6 +612,11 @@ class HttpApiApp:
 
     def _json_response(self, start_response, status_code: int, payload, *, origin: str | None):
         body = json.dumps(payload, sort_keys=True).encode("utf-8")
+        if PROBE is not None:
+            try:
+                PROBE.http_response(len(body))
+            except Exception:  # noqa: BLE001 - diagnostics cannot affect HTTP
+                pass
         status_text = {
             200: "200 OK",
             204: "204 No Content",
