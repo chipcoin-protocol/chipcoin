@@ -185,7 +185,7 @@ def _require_verified_mainnet_core() -> None:
         or MAINNET_CONFIG.canonical_genesis_hash != "00000238ef41c47992581c18fad544b4e24ecf1e79e7ffed629a215def4a337f"
         or canonical_genesis_block().block_hash() != MAINNET_CONFIG.canonical_genesis_hash
         or GENESIS_MESSAGE != "Die Welt ist alles, was der Fall ist."):
-        _die("Mainnet Core identity mismatch: expected frozen Core 0.1.2, Wittgenstein genesis and bits 0x1e0537e7.")
+        _die("Mainnet Core identity mismatch: expected the published Mainnet genesis and bits 0x1e0537e7.")
 
 
 def _snapshot_metadata_path(node_data_path: Path) -> Path:
