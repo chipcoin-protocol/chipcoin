@@ -38,7 +38,7 @@ The wizard:
 
 Existing host-Python and deployed Mainnet paths remain unchanged. They are not automatically migrated into the new storage tree. If Docker Desktop rejects a bind mount, enable sharing of the selected storage base and checkout in Docker Desktop, then rerun setup. If Docker uses the wrong architecture, fix the Docker installation instead of using emulation. If a directory is unwritable or has broad permissions, choose a new user-owned base or correct its permissions explicitly. If the backend check fails, retry the verified release or choose Build from Source explicitly; never select a legacy key as a Mainnet fallback. Download interruption, checksum mismatch and missing assets require correcting the network/release source or pin, not bypassing verification.
 
-Platform validation and exact test results are in [setup-wizard-validation.md](setup-wizard-validation.md). Linux x86_64 has been exercised on Tobia; ARM and macOS hardware checks remain pending. The public Run a Node website is maintained in the separate `chipcoin-central` repository and has not yet been updated from this branch.
+Platform validation and exact test results are in [setup-wizard-validation.md](setup-wizard-validation.md). Linux x86_64 has been exercised on Tobia; ARM and macOS hardware checks remain pending. The public Run a Node page is maintained in the separate `chipcoin-website` repository and links directly to the v0.1.4 release. The v0.1.4 tag itself is immutable and predates this postrelease installer; use a clean checkout containing this installer commit for the guided Official Release path.
 
 ## When To Use It
 
