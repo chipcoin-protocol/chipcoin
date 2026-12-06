@@ -10,7 +10,7 @@ This public repository is centered on three components:
 
 New wizard and browser wallet installations select `mainnet` by default. Testnet and Devnet remain available through explicit selection. The same Core source and generic Compose file serve every network; use a separate environment file and runtime directory for each.
 
-Mainnet identity: Core v0.1.4 (see [release notes](docs/releases/mainnet-v0.1.4.md)), chain ID `chipcoin-mainnet-1`, genesis `00000238ef41c47992581c18fad544b4e24ecf1e79e7ffed629a215def4a337f`, bits `0x1e0537e7`. The genesis incorporates “Die Welt ist alles, was der Fall ist.” Build the Core from this tagged source with the Docker-first launcher. Public redistribution of the combined Docker image remains subject to third-party license clearance.
+Mainnet identity: Core v0.1.4.1 (see [release notes](docs/releases/mainnet-v0.1.4.1.md)), chain ID `chipcoin-mainnet-1`, genesis `00000238ef41c47992581c18fad544b4e24ecf1e79e7ffed629a215def4a337f`, bits `0x1e0537e7`. The genesis incorporates “Die Welt ist alles, was der Fall ist.” Build the Core from this tagged source with the Docker-first launcher. Public Docker image redistribution requires the separate corresponding third-party-sources asset and notices.
 
 For a new installation use the Docker-first launcher:
 
