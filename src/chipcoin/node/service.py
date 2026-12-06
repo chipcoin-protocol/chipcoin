@@ -1397,7 +1397,6 @@ class NodeService:
             applied_blocks += 1
 
         disconnected_transactions = self._disconnected_branch_transactions(previous_tip, tip_hash)
-        self.mempool.record_pq_orphan(disconnected_transactions)
         if self.connection is None:
             self.chainstate.replace_all(utxo_view.list_entries())
             self.node_registry.replace_all(node_registry_view.list_records())
@@ -1415,6 +1414,7 @@ class NodeService:
                 self.headers.set_main_chain(path_hashes)
                 self.invalidate_active_chain_transaction_index()
                 self.mempool.reconcile(extra_transactions=disconnected_transactions)
+        self.mempool.record_pq_orphan(disconnected_transactions)
         self._after_heavy_write("activate_chain")
         self.invalidate_reward_validation_state()
         self.invalidate_supply_snapshot()

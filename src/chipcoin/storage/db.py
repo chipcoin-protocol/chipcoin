@@ -456,6 +456,10 @@ def sqlite_transaction(connection: sqlite3.Connection, *, phase: str | None = No
             return
         started_at = time.monotonic()
         try:
+            # sqlite3.Connection's context manager does not begin a transaction
+            # until the first write. Start it now so a nested repository write
+            # cannot commit before the outer reorg transaction finishes.
+            connection.execute("BEGIN")
             with connection:
                 yield
         finally:
