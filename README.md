@@ -481,7 +481,7 @@ The wizard can now prepare:
 - a miner
 - a reward-participating node with prewired `REWARD_NODE_AUTO_*` env values
 
-Mainnet is the default wizard path. On AMD64 its Official Release mode imports the pinned v0.1.4 Linux AMD64 image without compiling Core; Build from Source remains selectable. The Docker-first flow writes the environment file under the selected network's persistent `config/` directory. Select Testnet or Devnet explicitly and use the exact Compose commands printed by the wizard. The advanced host-Python path retains its existing `.env.mainnet` / `.env` / `.env.devnet` conventions. `git pull` updates source files only, not a running Docker container.
+Mainnet is the default wizard path. On AMD64 its Official Release mode imports the pinned v0.1.4.1 Linux AMD64 image without compiling Core; Build from Source remains selectable. The Docker-first flow writes the environment file under the selected network's persistent `config/` directory. Select Testnet or Devnet explicitly and use the exact Compose commands printed by the wizard. The advanced host-Python path retains its existing `.env.mainnet` / `.env` / `.env.devnet` conventions. `git pull` updates source files only, not a running Docker container.
 
 Future official Docker releases must pass the [Docker source and license gate](docs/licensing/DOCKER_RELEASE_COMPLIANCE.md) and publish the image with its separate third-party source archive, SBOM, notices, manifest and checksums. The source archive is optional for node installation.
 
