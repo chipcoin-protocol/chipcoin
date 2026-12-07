@@ -1,6 +1,6 @@
 # Chipcoin Core container: component notices
 
-This notice accompanies the **v0.1.4 Core container**. The MIT grant for
+This notice accompanies the **v0.1.4.1 Core container**. The MIT grant for
 original Chipcoin source is in `/usr/share/doc/chipcoin/LICENSE` and its
 limits are in `LICENSE_SCOPE.md`. The combined image is not licensed as a
 single MIT work.
