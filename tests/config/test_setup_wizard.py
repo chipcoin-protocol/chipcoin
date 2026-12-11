@@ -845,7 +845,8 @@ def test_prepare_node_bootstrap_warns_when_snapshot_is_stale_but_valid(monkeypat
             ]
         }
         wizard._download_snapshot_file = lambda url, destination: destination.write_bytes(snapshot_path.read_bytes())
-        monkeypatch.setattr(wizard.time, "time", lambda: wizard.SNAPSHOT_LARGE_DELTA_WARNING_SECONDS + 5)
+        actual_now = int(wizard.time.time())
+        monkeypatch.setattr(wizard.time, "time", lambda: actual_now + wizard.SNAPSHOT_LARGE_DELTA_WARNING_SECONDS + 5)
 
         notes = wizard._prepare_node_bootstrap(env_values, network="devnet")
 

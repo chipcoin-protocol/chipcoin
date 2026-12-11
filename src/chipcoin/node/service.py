@@ -70,6 +70,7 @@ from ..consensus.economics import (
 )
 from ..consensus.utxo import InMemoryUtxoView, OverlayUtxoView
 from ..consensus.validation import ValidationContext, ValidationError, block_weight_units, is_coinbase_mature, is_coinbase_transaction, validate_block, validate_block_stateless, validate_transaction
+from .time_policy import FutureTimestampError, require_admissible_timestamp
 from ..storage.blocks import SQLiteBlockRepository
 from ..storage.chainstate import SQLiteChainStateRepository
 from ..storage.db import SQLiteRuntimeConfig, checkpoint_wal, initialize_database, sqlite_config_from_env, sqlite_transaction
@@ -361,6 +362,8 @@ class NodeService:
     ) -> None:
         self.network = network
         self.params = params
+        # Custom consensus fixtures are private chains, not the configured network.
+        self._enforce_future_time = params == get_network_config(network).params
         self.headers = headers
         self.blocks = blocks
         self.chainstate = chainstate
@@ -395,6 +398,10 @@ class NodeService:
         self._reward_validation_cache: tuple[frozenset[tuple[int, int, str, str]], tuple, frozenset[int]] | None = None
         self._active_chain_transaction_index: dict[str, tuple[str, int]] | None = None
         self._node_source_id = secrets.token_hex(8)
+
+    def _check_future_timestamp(self, timestamp: int) -> None:
+        if self._enforce_future_time:
+            require_admissible_timestamp(timestamp, now=self.time_provider())
 
     @classmethod
     def open_sqlite(
@@ -579,6 +586,8 @@ class NodeService:
             params=self.params,
             trust_mode=trust_mode,
             trusted_keys=trusted_keys,
+            now=self.time_provider() if self._enforce_future_time else None,
+            check_future_time=self._enforce_future_time,
         )
         self.import_snapshot(loaded, reset_existing=reset_existing)
         self._set_chain_meta("snapshot_trust_mode", trust_mode)
@@ -592,6 +601,7 @@ class NodeService:
     def import_snapshot(self, snapshot: LoadedSnapshot, *, reset_existing: bool = False) -> None:
         """Replace local persistent chainstate with one verified snapshot."""
 
+        self._check_future_timestamp(snapshot.headers[-1].header.timestamp)
         if self.connection is None:
             raise ValueError("snapshot import requires a writable SQLite-backed node service")
         existing_tip = self.chain_tip()
@@ -691,6 +701,11 @@ class NodeService:
         ):
             raise ValueError("CHCQ payout addresses are not active on this network at this height.")
         previous_block_hash = "00" * 32 if tip is None else tip.block_hash
+        previous_header = None if tip is None else self.headers.get(tip.block_hash)
+        minimum_timestamp = 0 if previous_header is None else previous_header.timestamp
+        now = self.time_provider()
+        if self._enforce_future_time:
+            require_admissible_timestamp(minimum_timestamp, now=now)
         expected_bits = self._expected_bits_for_height(height)
         mempool_entries = self.mempool.list_transactions()
         mempool_entries = self._filter_template_mempool_entries(mempool_entries)
@@ -703,6 +718,8 @@ class NodeService:
             ]
         return self.mining.build_block_template(
             previous_block_hash=previous_block_hash,
+            minimum_timestamp=minimum_timestamp,
+            now=now,
             network=self.network,
             height=height,
             miner_address=miner_address,
@@ -797,8 +814,8 @@ class NodeService:
             "version": record.version,
             "bits": record.bits,
             "target": record.target_hex,
-            "curtime": now,
-            "mintime": now,
+            "curtime": max(now, candidate.block.header.timestamp),
+            "mintime": max(now, candidate.block.header.timestamp),
             "template_expiry": record.expires_at,
             "coinbase_value_chipbits": record.coinbase_value_chipbits,
             "miner_reward_chipbits": record.miner_reward_chipbits,
@@ -861,6 +878,9 @@ class NodeService:
             return self.accept_full_block(block)
         try:
             self.apply_block(block)
+        except FutureTimestampError as exc:
+            return {"accepted": False, "reason": "future_timestamp", "retry_after": exc.retry_after,
+                    "block_hash": block.block_hash(), "became_tip": False}
         except ValidationError as exc:
             if template_id is not None:
                 self.discard_mining_template(template_id)
@@ -975,6 +995,10 @@ class NodeService:
         if block.header.previous_block_hash == active_parent:
             try:
                 self.apply_block(block)
+            except FutureTimestampError as exc:
+                return {"accepted": False, "reason": "future_timestamp", "retry_after": exc.retry_after,
+                        "block_hash": block_hash, "became_tip": False, "stored": False,
+                        "on_active_chain": False, "consensus_validity": "not_validated"}
             except ValidationError as exc:
                 return {"accepted": False, "reason": f"validation_error:{exc}", "block_hash": block_hash,
                         "became_tip": False, "stored": False, "on_active_chain": False,
@@ -990,6 +1014,10 @@ class NodeService:
                         "became_tip": False, "stored": False, "on_active_chain": False,
                         "consensus_validity": "not_validated"}
             result = manager.receive_block(block)
+        except FutureTimestampError as exc:
+            return {"accepted": False, "reason": "future_timestamp", "retry_after": exc.retry_after,
+                    "block_hash": block_hash, "became_tip": False, "stored": False,
+                    "on_active_chain": False, "consensus_validity": "not_validated"}
         except (ValidationError, ValueError) as exc:
             stored = self.get_block_by_hash(block_hash) is not None
             return {"accepted": False, "reason": f"validation_error:{exc}", "block_hash": block_hash,
@@ -1098,6 +1126,7 @@ class NodeService:
     def apply_block(self, block: Block) -> int:
         """Validate and persist a block into local chain state."""
 
+        self._check_future_timestamp(block.header.timestamp)
         tip = self.headers.get_tip()
         height = 0 if tip is None else tip.height + 1
         previous_hash = "00" * 32 if tip is None else tip.block_hash
@@ -1220,6 +1249,8 @@ class NodeService:
                 disconnected_blocks=0,
                 readded_transaction_count=0,
             )
+        if candidate_record is not None:
+            self._check_future_timestamp(candidate_record.header.timestamp)
         if (
             previous_tip is not None
             and candidate_record is not None

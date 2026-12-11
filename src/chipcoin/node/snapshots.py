@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import time
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
@@ -23,6 +24,7 @@ from ..consensus.utxo import UtxoEntry
 from ..crypto.keys import parse_public_key_hex
 from ..crypto.pq import SIG_SCHEME_LEGACY_ECDSA, get_signature_scheme
 from ..storage.native_rewards import StoredEpochSettlement, StoredRewardAttestationBundle
+from .time_policy import require_admissible_timestamp
 
 
 SNAPSHOT_KIND = "chipcoin-chainstate-snapshot"
@@ -282,11 +284,15 @@ def load_snapshot_file(
     params: ConsensusParams,
     trust_mode: str = "off",
     trusted_keys: tuple[bytes, ...] = (),
+    now: int | None = None,
+    check_future_time: bool = True,
 ) -> LoadedSnapshot:
     """Load, decode, and validate one snapshot from disk."""
 
     payload = read_snapshot_payload(path)
-    return decode_snapshot_payload(payload, network=network, params=params, trust_mode=trust_mode, trusted_keys=trusted_keys)
+    return decode_snapshot_payload(payload, network=network, params=params, trust_mode=trust_mode,
+                                   trusted_keys=trusted_keys,
+                                   now=(int(time.time()) if now is None else now) if check_future_time else None)
 
 
 def decode_snapshot_payload(
@@ -296,6 +302,7 @@ def decode_snapshot_payload(
     params: ConsensusParams,
     trust_mode: str = "off",
     trusted_keys: tuple[bytes, ...] = (),
+    now: int | None = None,
 ) -> LoadedSnapshot:
     """Validate one snapshot payload and decode its contents."""
 
@@ -357,7 +364,7 @@ def decode_snapshot_payload(
         raise ValueError("snapshot genesis metadata does not match embedded headers")
     if network_config.canonical_genesis_hash is not None and embedded_genesis_hash != network_config.canonical_genesis_hash:
         raise ValueError("snapshot genesis does not match configured canonical genesis")
-    _validate_snapshot_headers(headers, params=params)
+    _validate_snapshot_headers(headers, params=params, now=now)
     anchor_height = int(metadata.get("snapshot_height", -1))
     anchor_hash = metadata.get("snapshot_block_hash")
     if anchor_height != headers[-1].height:
@@ -772,7 +779,9 @@ def _require_legacy_registry_keys(owner_pubkey: bytes, node_pubkey: bytes | None
         raise ValueError("legacy snapshot registry keys are not valid ECDSA public keys") from exc
 
 
-def _validate_snapshot_headers(records: list[SnapshotHeaderRecord], *, params: ConsensusParams) -> None:
+def _validate_snapshot_headers(
+    records: list[SnapshotHeaderRecord], *, params: ConsensusParams, now: int | None = None
+) -> None:
     """Validate a snapshot's embedded main-chain header path."""
 
     previous_header = None
@@ -784,6 +793,8 @@ def _validate_snapshot_headers(records: list[SnapshotHeaderRecord], *, params: C
             raise ValueError("snapshot headers must form a contiguous height sequence")
         if header.timestamp < 0:
             raise ValueError("snapshot header timestamp cannot be negative")
+        if now is not None:
+            require_admissible_timestamp(header.timestamp, now=now)
         if not verify_proof_of_work(header):
             raise ValueError("snapshot header proof of work is invalid")
         if previous_header is None:

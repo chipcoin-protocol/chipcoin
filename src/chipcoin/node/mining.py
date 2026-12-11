@@ -91,6 +91,8 @@ class MiningCoordinator:
         self,
         *,
         previous_block_hash: str,
+        minimum_timestamp: int = 0,
+        now: int | None = None,
         network: str,
         height: int,
         miner_address: str,
@@ -149,7 +151,7 @@ class MiningCoordinator:
             version=1,
             previous_block_hash=previous_block_hash,
             merkle_root=merkle_root([transaction.txid() for transaction in transactions]),
-            timestamp=self.time_provider(),
+            timestamp=max(self.time_provider() if now is None else now, minimum_timestamp),
             bits=bits,
             nonce=0,
         )

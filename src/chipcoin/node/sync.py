@@ -10,6 +10,7 @@ from ..consensus.pow import calculate_next_work_required, header_work, verify_pr
 from ..consensus.validation import ContextualValidationError, StatelessValidationError
 from .diagnostics import INBOUND_FRAME_BYTES, PROBE
 from .messages import GetHeadersMessage
+from .time_policy import FutureTimestampError, require_admissible_timestamp
 
 
 @dataclass(frozen=True)
@@ -354,6 +355,7 @@ class SyncManager:
                 inflight_by_peer[request.peer_id] += 1
         assignments: list[BlockDownloadAssignment] = []
         peer_cycle = list(peer_ids)
+        admission_now = self.node.time_provider() if getattr(self.node, '_enforce_future_time', False) else None
         for block_hash in window_hashes:
             if self.node.get_block_by_hash(block_hash) is not None:
                 self._inflight_blocks.pop(block_hash, None)
@@ -361,6 +363,12 @@ class SyncManager:
             if block_hash in self._inflight_blocks:
                 continue
             record = self.node.headers.get_record(block_hash)
+            if record is not None and admission_now is not None:
+                try:
+                    require_admissible_timestamp(record.header.timestamp, now=admission_now)
+                except FutureTimestampError:
+                    # Preserve the header and retry the download when time catches up.
+                    break
             block_height = None if record is None else int(record.height)
             eligible_peers = [
                 peer_id
@@ -524,6 +532,13 @@ class SyncManager:
             reorged = not self._is_ancestor_hash(previous_tip_hash, ready_tip)
         try:
             activation = self.node.activate_chain(ready_tip.block_hash)
+        except FutureTimestampError:
+            # Time-dependent admission is retryable; never poison this branch.
+            return SyncResult(
+                headers_received=0, blocks_fetched=0,
+                activated_tip=current_tip.block_hash if current_tip is not None else None,
+                reorged=False,
+            )
         except (StatelessValidationError, ContextualValidationError, ValueError) as exc:
             current_path = set(() if current_tip is None else self.node.headers.path_to_root(current_tip.block_hash))
             for block_hash in self.node.headers.path_to_root(ready_tip.block_hash):
@@ -582,6 +597,11 @@ class SyncManager:
         """Store a received block and activate the best chain when possible."""
 
         block_hash = block.block_hash()
+        try:
+            self.node._check_future_timestamp(block.header.timestamp)
+        except FutureTimestampError:
+            self.clear_block_request(block_hash)
+            raise
         self._clear_chain_progress_caches()
         self.clear_block_request(block_hash)
         if self.node.get_block_by_hash(block_hash) is not None:
@@ -777,6 +797,7 @@ class SyncManager:
         expected_bits = self._expected_bits_for_candidate_header(parent_record=parent_record, height=height)
         if header.bits != expected_bits:
             raise ContextualValidationError("Header bits do not match expected difficulty target.")
+        self.node._check_future_timestamp(header.timestamp)
 
     def _expected_bits_for_candidate_header(self, *, parent_record, height: int) -> int:
         """Return the expected bits for one candidate header."""
