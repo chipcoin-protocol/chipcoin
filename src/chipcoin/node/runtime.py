@@ -29,6 +29,7 @@ from ..crypto.keys import parse_private_key_hex, serialize_public_key_hex
 from ..crypto.pq import SIG_SCHEME_LEGACY_ECDSA, SIG_SCHEME_ML_DSA_44
 from ..interfaces.seed_client import SeedClient, SeedClientError
 from ..consensus.validation import ContextualValidationError, StatelessValidationError, ValidationError
+from .time_policy import FutureTimestampError
 from ..interfaces.http_api import (
     HttpApiApp,
     QuietMiningStatusRequestHandler,
@@ -1620,6 +1621,9 @@ class NodeRuntime:
                     message.payload.headers,
                     peer_id=self._sync_peer_id(session),
                 )
+            except FutureTimestampError as exc:
+                self.logger.debug("deferring future headers until %s", exc.retry_after)
+                return
             except (StatelessValidationError, ContextualValidationError, ValueError) as exc:
                 error = ProtocolError(f"invalid headers: {exc}")
                 self._apply_session_penalty(session, error=error, penalty=self._SEVERE_MISBEHAVIOR_DELTA)
@@ -1826,6 +1830,10 @@ class NodeRuntime:
                 return
             try:
                 result = self.sync_manager.receive_block(message.payload.block)
+            except FutureTimestampError as exc:
+                self._clear_inflight_block_hash(message.payload.block.block_hash())
+                self.logger.debug("deferring future block until %s", exc.retry_after)
+                return
             except ValidationError as exc:
                 self.logger.debug("peer sent invalid block: %s", exc)
                 typed_error = InvalidBlockError(f"invalid block: {exc}")
