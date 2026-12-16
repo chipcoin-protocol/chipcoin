@@ -41,9 +41,7 @@ IFS= read -r install_mode || fail 'No installation mode received.'
 install_mode=${install_mode:-$default_mode}
 case "$install_mode" in official|source) ;; *) fail 'Choose official or source.' ;; esac
 [ "$install_mode" != official ] || [ "$selected_network" = mainnet ] || fail 'Official Release is available for Mainnet only; select source for Testnet or Devnet.'
-if [ "$install_mode" = official ] && [ "$platform" != linux/amd64 ]; then
-  fail 'The official image is AMD64 only. Select source for a native ARM64 build; emulation is not used.'
-fi
+
 printf 'Operation [new/update] (default new): '
 IFS= read -r setup_operation || fail 'No operation selection received.'
 setup_operation=${setup_operation:-new}
@@ -94,7 +92,7 @@ fi
 if [ "$install_mode" = official ]; then
   . "$repo/scripts/setup/official_release.sh"
   core_image=$RELEASE_IMAGE
-  setup_image="chipcoin-setup:$RELEASE_COMMIT-amd64"
+  setup_image="chipcoin-setup:$RELEASE_COMMIT-${platform#linux/}"
   expected_revision=$RELEASE_COMMIT
 else
   printf 'Building pinned Chipcoin Core for %s from commit %s...\n' "$platform" "$revision"

@@ -1,5 +1,13 @@
 # Sourced by setup.sh after the host, network, architecture and storage gates.
-. "$repo/config/releases/mainnet-current.conf"
+case "$platform" in
+  linux/amd64) release_pin="$repo/config/releases/mainnet-current.conf" ;;
+  linux/arm64) release_pin="$repo/config/releases/mainnet-current-arm64.conf" ;;
+  *) fail 'Unsupported Official Release platform.' ;;
+esac
+[ -f "$release_pin" ] || fail 'No official release is pinned for this architecture; no fallback is allowed.'
+# Optional identity is reset so a previous sourced pin cannot leak into a legacy pin.
+RELEASE_IMAGE_ID=
+. "$release_pin"
 [ "$RELEASE_PLATFORM" = "$platform" ] || fail 'Pinned release architecture does not match the host.'
 tag_commit=$(git -C "$repo" rev-parse "refs/tags/$RELEASE_TAG^{}" 2>/dev/null) || fail 'Official tag is missing. Fetch the published tag and retry.'
 [ "$tag_commit" = "$RELEASE_COMMIT" ] || fail 'Release tag does not point at the pinned commit.'
@@ -26,5 +34,11 @@ fi
 docker load --input "$download_dir/$RELEASE_ARCHIVE" || fail 'Verified image could not be imported.'
 loaded_revision=$(docker image inspect "$RELEASE_IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}') || fail 'Imported image has an unexpected tag.'
 loaded_arch=$(docker image inspect "$RELEASE_IMAGE" --format '{{.Architecture}}') || fail 'Cannot inspect imported image.'
-[ "$loaded_revision" = "$RELEASE_COMMIT" ] && [ "$loaded_arch" = amd64 ] || fail 'Imported image revision or architecture does not match the pinned release.'
+[ "$loaded_revision" = "$RELEASE_COMMIT" ] && [ "$loaded_arch" = "${platform#linux/}" ] || fail 'Imported image revision or architecture does not match the pinned release.'
 printf 'Verified archive SHA-256 %s, image %s, revision %s.\n' "$actual_sha" "$RELEASE_IMAGE" "$loaded_revision"
+loaded_version=$(docker image inspect "$RELEASE_IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.version"}}') || fail 'Cannot inspect imported image version.'
+[ "$loaded_version" = "$RELEASE_VERSION" ] || fail 'Imported image version does not match the pinned release.'
+if [ -n "$RELEASE_IMAGE_ID" ]; then
+  loaded_id=$(docker image inspect "$RELEASE_IMAGE" --format '{{.Id}}') || fail 'Cannot inspect imported image identity.'
+  [ "$loaded_id" = "$RELEASE_IMAGE_ID" ] || fail 'Imported image ID does not match the pinned release.'
+fi
