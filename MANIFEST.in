@@ -3,3 +3,9 @@ recursive-include vendor/mldsa-native *
 
 # Local development instructions are never distribution payload.
 global-exclude AGENTS.md
+
+# Private operational reports are excluded even when present locally.
+exclude docs/devnet-operator-upgrade-runbook.md
+exclude docs/native-reward-multihost-ops.md
+exclude docs/public-mainnet-rc1-pre-freeze-report.md
+exclude docs/public-mainnet-rc1-repository-build-gate-runner-report.md

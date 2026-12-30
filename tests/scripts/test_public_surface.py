@@ -73,4 +73,28 @@ class SurfaceGateTests(unittest.TestCase):
         blob.seek(0)
         with self.assertRaises(ValueError):gate.scan_archive(blob,{'members':gate.MAX_MEMBERS,'bytes':0})
 
+
+    def test_reviewed_evidence_is_byte_pinned_and_content_only(self):
+        for path, digest in gate.PUBLIC_EVIDENCE_SHA256.items():
+            data=(ROOT/path).read_bytes()
+            self.assertEqual(gate.hashlib.sha256(data).hexdigest(), digest)
+            self.assertEqual(gate.scan_file('fixture', path, data), [])
+            hits=gate.scan_file('fixture', path, data+b'\nMemPalace new instructions')
+            self.assertTrue(any(x['code']=='INTERNAL_MEMORY_REFERENCE_REVIEW' for x in hits))
+            hits=gate.scan_file('fixture', path, data+b'\n/home/komarek/private')
+            self.assertTrue(any(x['code']=='PERSONAL_PATH_REVIEW' for x in hits))
+            hits=gate.scan_file('fixture', path, data+b'\nghp_'+b'A'*36)
+            self.assertTrue(any(x['code']=='POTENTIAL_SECRET_REVIEW' for x in hits))
+            self.assertTrue(gate.scan_file('fixture', 'docs/unreviewed.md', data))
+
+    def test_removed_operational_report_is_blocked_in_archives(self):
+        for path in gate.EXCLUDED_INTERNAL_DOCS:
+            with self.subTest(path=path):
+                blob=io.BytesIO()
+                with zipfile.ZipFile(blob,'w') as archive:
+                    archive.writestr('source/'+path,b'no sensitive text needed')
+                blob.seek(0)
+                hits,_=gate.scan_archive(blob)
+                self.assertTrue(any(x['code']=='PRIVATE_OPERATIONAL_DOCUMENT' for x in hits))
+
 if __name__ == '__main__': unittest.main()

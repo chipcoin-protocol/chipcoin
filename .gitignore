@@ -56,3 +56,9 @@ src/chipcoin/crypto/pq/_mldsa_native*.so
 
 # Local development-agent instructions: keep available locally, never publish.
 AGENTS.md
+
+# Private operational reports; originals retained outside public distribution.
+docs/devnet-operator-upgrade-runbook.md
+docs/native-reward-multihost-ops.md
+docs/public-mainnet-rc1-pre-freeze-report.md
+docs/public-mainnet-rc1-repository-build-gate-runner-report.md

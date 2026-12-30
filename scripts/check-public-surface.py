@@ -3,6 +3,7 @@
 Never extract archives or print matching secret values. No runtime/node imports.
 """
 import argparse
+import hashlib
 import io
 import json
 import posixpath
@@ -33,6 +34,13 @@ SECRET = re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pou
 INTERNAL_NAME = re.compile(r'(^|/)(?:CODEX[-_].*(?:HANDOVER|SESSION)|AGENT[-_]SESSION|SESSION[-_]CHECKPOINT)[^/]*$', re.I)
 
 
+# Owner-reviewed historical technical evidence; only the memory acknowledgement
+# on these exact file bytes is accepted. Any edit requires renewed review.
+PUBLIC_EVIDENCE_SHA256 = {'docs/integrations/SUBMIT_BLOCK_AUDIT.md': '10c2287b777dfabecc948dd9c5de3f8b17581847c584178fbd0d4cb65f477262', 'docs/mainnet-cross-network-replay-wallet-isolation-report.md': 'df70f84d971a5a0f474ffeea9912d53d7009ad2c928203f6cca7a6f596ae27a0', 'docs/mainnet-p2p-reconnect-fix-validation-report.md': '9eb1eeea2ec75f7e3fdefb0033bb1b8e1f4f13f11820843b200fd160a8a9ee9a', 'docs/mainnet-p2p-reconnect-live-validation-report.md': 'cbe5eaf3854fd114b9556b05e2d75908496091150b2b9ce4e3436b8d989fa50a', 'docs/mainnet-p2p-reconnect-reliability-report.md': 'f376913b47ccfc2289762c8ca7f7422a0ddb9487d13ea8e740d74c4d563f1fae', 'docs/mainnet-pq-legacy-rejection-report.md': '7e1224959226261609004af0a25f59a03d49527e65d7c4fa6fc75e3e2b9dd036', 'docs/mainnet-pq-reward-node-registration-report.md': '7459d40b54cf850bd22162583e73eaecafccc63242e2a7d53b33ccb74aa9f3f6', 'docs/mainnet-real-pq-multi-input-transaction-report.md': 'dcd9d99c3e658e0c07a20ca85699e8d289318361ef6b5bd71ae6ea37acc7cf55', 'docs/mainnet-reward-warmup-height400-report.md': 'bdbd640cfe4f91a20b10a0ee61346706f8af21d83ac0837b391700d09b49b81c', 'docs/mainnet-scenario-b-closure-report.md': 'eaf5ff259d33828e754f4647ed4eba4ac9a8c1953fc334c2e43acd53bd2fdc73', 'docs/mainnet-scenario-b-definitive-report.md': 'adfc4d49e890fc97f67410bc4b845a2e04b8780af36210e071892cb6784f881b', 'docs/mainnet-scenario-b-final-report.md': '65b2dd6b2a928139c0f8678fb1daab91318544a18087bb252179d62ee4b4b5d8', 'docs/mainnet-sigkill-wal-recovery-report.md': '8c051cbcb69148dd3c1b562b0673b43922d9117b97e25a118ceab2c3c405cde7', 'docs/mainnet-snapshot-signer-security-report.md': '7f85b520eb08d2b4856b8918349d0b9e190ffe3871ecb3469988bce263012c60', 'docs/public-mainnet-rc1-gate-security-closure-report.md': 'e4fff0d260e7b7a85a8d85582cefd794561a07ef630df6a4dda04fc1c8831639'}
+# Private operational reports retained locally, prohibited in future payloads.
+EXCLUDED_INTERNAL_DOCS = {'docs/native-reward-multihost-ops.md', 'docs/public-mainnet-rc1-repository-build-gate-runner-report.md', 'docs/public-mainnet-rc1-pre-freeze-report.md', 'docs/devnet-operator-upgrade-runbook.md'}
+
+
 def issue(source, path, code, line=None):
     return {'source': source, 'path': path, 'code': code, 'line': line}
 
@@ -54,6 +62,9 @@ def scan_file(source, name, data):
     if not parts:
         return []
     findings = []
+    if path in EXCLUDED_INTERNAL_DOCS:
+        findings.append(issue(source, name, 'PRIVATE_OPERATIONAL_DOCUMENT'))
+    accepted_acknowledgement = PUBLIC_EVIDENCE_SHA256.get(path) == hashlib.sha256(data).hexdigest()
     lower = [x.lower() for x in parts]
     if lower[-1] in PRIVATE_NAMES or any(x in PRIVATE_DIRS for x in lower):
         findings.append(issue(source, name, 'PRIVATE_AGENT_CONFIG'))
@@ -69,7 +80,7 @@ def scan_file(source, name, data):
         # These exact public policy/test sources contain rule literals intentionally.
         # Filename checks and secret checks still apply; no directory-wide exemption.
         if path not in RULE_SOURCES:
-            if OPS.search(line):
+            if OPS.search(line) and not accepted_acknowledgement:
                 findings.append(issue(source, name, 'INTERNAL_MEMORY_REFERENCE_REVIEW', number))
             if LOCAL.search(line):
                 findings.append(issue(source, name, 'PERSONAL_PATH_REVIEW', number))

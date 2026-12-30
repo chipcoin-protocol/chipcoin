@@ -7,9 +7,8 @@
 - Scenario B execution: **NOT RUN**
 - SIGKILL: **NOT RUN**
 
-MemPalace was consulted before implementation. It did not contain a more
-specific historical systemd lifecycle decision, so the implementation and the
-preserved runtime evidence were used as the authoritative sources.
+The implementation and preserved runtime evidence were used as the
+authoritative sources for the systemd lifecycle analysis.
 
 ## Exact Systemd Root Cause
 

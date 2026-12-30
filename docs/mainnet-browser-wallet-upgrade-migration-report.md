@@ -17,8 +17,8 @@ Accordingly, the machine-readable requirement is closed as `PASS` with
 `NOT_APPLICABLE` stated in its notes and evidence. This means the applicability
 decision passed; it does not mean an upgrade runtime test was executed.
 
-MemPalace was consulted. It contained devnet/testnet browser-wallet build and
-distribution guidance, but no mainnet/PQ predecessor or migration contract.
+Historical browser-wallet guidance covered devnet/testnet build and
+distribution, but supplied no mainnet/PQ predecessor or migration contract.
 
 ## Formal Gate Semantics
 

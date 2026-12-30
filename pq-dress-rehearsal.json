@@ -358,7 +358,7 @@
             "npm",
             "test"
           ],
-          "output_tail": "marek/Documents/CODEX/Chipcoin-v2/apps/browser-wallet\n\n \u2713 tests/unit/submitted_cache.test.ts (5 tests) 7ms\n \u2713 tests/unit/api_client.test.ts (2 tests) 14ms\n \u2713 tests/unit/transaction_parity.test.ts (7 tests) 154ms\n \u2713 tests/unit/address_scheme.test.tsx (18 tests) 63ms\n \u2713 tests/unit/recovery_phrase.test.ts (3 tests) 9ms\n \u2713 tests/unit/mldsa44.test.ts (12 tests) 336ms\n \u2713 tests/unit/selection.test.ts (1 test) 20ms\n \u2713 tests/unit/addresses.test.ts (4 tests) 75ms\n \u2713 tests/unit/network_support.test.ts (5 tests) 802ms\n   \u2713 browser wallet network support > accepts a node endpoint only when the selected network matches 487ms\n \u2713 tests/unit/encryption.test.ts (2 tests) 629ms\n   \u2713 wallet encryption > round-trips encrypted private key material 363ms\n \u2713 tests/unit/session_security.test.ts (4 tests) 1266ms\n   \u2713 wallet session security > requires explicit confirmation before revealing a private key from an active session 521ms\n   \u2713 wallet session security > recovers the same wallet from the same recovery phrase 384ms\n\n Test Files  11 passed (11)\n      Tests  63 passed (63)\n   Start at  12:24:26\n   Duration  1.71s (transform 837ms, setup 0ms, collect 1.42s, tests 3.38s, environment 3ms, prepare 1.19s)\n\n",
+          "output_tail": "[LOCAL-CHECKOUT]/apps/browser-wallet\n\n \u2713 tests/unit/submitted_cache.test.ts (5 tests) 7ms\n \u2713 tests/unit/api_client.test.ts (2 tests) 14ms\n \u2713 tests/unit/transaction_parity.test.ts (7 tests) 154ms\n \u2713 tests/unit/address_scheme.test.tsx (18 tests) 63ms\n \u2713 tests/unit/recovery_phrase.test.ts (3 tests) 9ms\n \u2713 tests/unit/mldsa44.test.ts (12 tests) 336ms\n \u2713 tests/unit/selection.test.ts (1 test) 20ms\n \u2713 tests/unit/addresses.test.ts (4 tests) 75ms\n \u2713 tests/unit/network_support.test.ts (5 tests) 802ms\n   \u2713 browser wallet network support > accepts a node endpoint only when the selected network matches 487ms\n \u2713 tests/unit/encryption.test.ts (2 tests) 629ms\n   \u2713 wallet encryption > round-trips encrypted private key material 363ms\n \u2713 tests/unit/session_security.test.ts (4 tests) 1266ms\n   \u2713 wallet session security > requires explicit confirmation before revealing a private key from an active session 521ms\n   \u2713 wallet session security > recovers the same wallet from the same recovery phrase 384ms\n\n Test Files  11 passed (11)\n      Tests  63 passed (63)\n   Start at  12:24:26\n   Duration  1.71s (transform 837ms, setup 0ms, collect 1.42s, tests 3.38s, environment 3ms, prepare 1.19s)\n\n",
           "returncode": 0
         }
       },
@@ -369,7 +369,7 @@
       "details": {
         "pytest": {
           "command": [
-            "/home/komarek/Documents/CODEX/Chipcoin-v2/.venv/bin/python",
+            "[LOCAL-CHECKOUT]/.venv/bin/python",
             "-m",
             "pytest",
             "tests/pq/test_activation_readiness.py",
@@ -679,7 +679,7 @@
           "npm",
           "test"
         ],
-        "output_tail": "marek/Documents/CODEX/Chipcoin-v2/apps/browser-wallet\n\n \u2713 tests/unit/submitted_cache.test.ts (5 tests) 7ms\n \u2713 tests/unit/api_client.test.ts (2 tests) 14ms\n \u2713 tests/unit/transaction_parity.test.ts (7 tests) 154ms\n \u2713 tests/unit/address_scheme.test.tsx (18 tests) 63ms\n \u2713 tests/unit/recovery_phrase.test.ts (3 tests) 9ms\n \u2713 tests/unit/mldsa44.test.ts (12 tests) 336ms\n \u2713 tests/unit/selection.test.ts (1 test) 20ms\n \u2713 tests/unit/addresses.test.ts (4 tests) 75ms\n \u2713 tests/unit/network_support.test.ts (5 tests) 802ms\n   \u2713 browser wallet network support > accepts a node endpoint only when the selected network matches 487ms\n \u2713 tests/unit/encryption.test.ts (2 tests) 629ms\n   \u2713 wallet encryption > round-trips encrypted private key material 363ms\n \u2713 tests/unit/session_security.test.ts (4 tests) 1266ms\n   \u2713 wallet session security > requires explicit confirmation before revealing a private key from an active session 521ms\n   \u2713 wallet session security > recovers the same wallet from the same recovery phrase 384ms\n\n Test Files  11 passed (11)\n      Tests  63 passed (63)\n   Start at  12:24:26\n   Duration  1.71s (transform 837ms, setup 0ms, collect 1.42s, tests 3.38s, environment 3ms, prepare 1.19s)\n\n",
+        "output_tail": "[LOCAL-CHECKOUT]/apps/browser-wallet\n\n \u2713 tests/unit/submitted_cache.test.ts (5 tests) 7ms\n \u2713 tests/unit/api_client.test.ts (2 tests) 14ms\n \u2713 tests/unit/transaction_parity.test.ts (7 tests) 154ms\n \u2713 tests/unit/address_scheme.test.tsx (18 tests) 63ms\n \u2713 tests/unit/recovery_phrase.test.ts (3 tests) 9ms\n \u2713 tests/unit/mldsa44.test.ts (12 tests) 336ms\n \u2713 tests/unit/selection.test.ts (1 test) 20ms\n \u2713 tests/unit/addresses.test.ts (4 tests) 75ms\n \u2713 tests/unit/network_support.test.ts (5 tests) 802ms\n   \u2713 browser wallet network support > accepts a node endpoint only when the selected network matches 487ms\n \u2713 tests/unit/encryption.test.ts (2 tests) 629ms\n   \u2713 wallet encryption > round-trips encrypted private key material 363ms\n \u2713 tests/unit/session_security.test.ts (4 tests) 1266ms\n   \u2713 wallet session security > requires explicit confirmation before revealing a private key from an active session 521ms\n   \u2713 wallet session security > recovers the same wallet from the same recovery phrase 384ms\n\n Test Files  11 passed (11)\n      Tests  63 passed (63)\n   Start at  12:24:26\n   Duration  1.71s (transform 837ms, setup 0ms, collect 1.42s, tests 3.38s, environment 3ms, prepare 1.19s)\n\n",
         "returncode": 0
       },
       "stage": "browser fixture/parity/build",
@@ -688,7 +688,7 @@
     {
       "pytest": {
         "command": [
-          "/home/komarek/Documents/CODEX/Chipcoin-v2/.venv/bin/python",
+          "[LOCAL-CHECKOUT]/.venv/bin/python",
           "-m",
           "pytest",
           "tests/pq/test_activation_readiness.py",
@@ -716,5 +716,14 @@
   ],
   "verify_count": 7,
   "verify_failures": 1,
-  "warnings": []
+  "warnings": [],
+  "_public_evidence_redactions": {
+    "fields": [
+      "/checks/13/details/npm_test/output_tail",
+      "/checks/14/details/pytest/command/0",
+      "/timeline/24/npm_test/output_tail",
+      "/timeline/25/pytest/command/0"
+    ],
+    "reason": "Local checkout prefixes only; original execution evidence retained privately. Command records are redacted historical representations, not newly executed commands. Results and timings unchanged."
+  }
 }

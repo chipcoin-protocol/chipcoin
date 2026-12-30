@@ -25,3 +25,9 @@ secrets/
 # Keep local agent instructions outside the Docker build context.
 AGENTS.md
 **/AGENTS.md
+
+# Private operational reports; originals retained outside public distribution.
+docs/devnet-operator-upgrade-runbook.md
+docs/native-reward-multihost-ops.md
+docs/public-mainnet-rc1-pre-freeze-report.md
+docs/public-mainnet-rc1-repository-build-gate-runner-report.md

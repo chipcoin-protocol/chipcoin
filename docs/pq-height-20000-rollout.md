@@ -8,9 +8,7 @@ does not change wire format, transaction serialization, CHCQ addresses, ML-DSA
 keys/signatures, PoW, rewards, wallet key format, or browser wallet PQ feature
 flags.
 
-MemPalace was consulted for this rollout task. No project memory with a more
-specific rollout decision was found, so this runbook follows the local source
-tree and release instructions.
+This runbook follows the source tree and release instructions.
 
 ## Release Version
 
