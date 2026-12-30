@@ -21,3 +21,7 @@ secrets/
 *private*.json
 *.sqlite3
 *.db
+
+# Keep local agent instructions outside the Docker build context.
+AGENTS.md
+**/AGENTS.md

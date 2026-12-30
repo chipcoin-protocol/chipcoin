@@ -1,2 +1,5 @@
 include src/chipcoin/crypto/pq/_mldsa_native.c
 recursive-include vendor/mldsa-native *
+
+# Local development instructions are never distribution payload.
+global-exclude AGENTS.md

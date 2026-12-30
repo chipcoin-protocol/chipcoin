@@ -1,0 +1,24 @@
+name: Public release surface
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['*']
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  public-surface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gate regression tests
+        run: python3 -m unittest discover -s tests/scripts -p test_public_surface.py -v
+      - name: Exact candidate source gate
+        run: python3 scripts/check-public-surface.py --ref HEAD
+      - name: Source archive gate
+        run: |
+          git archive --format=tar HEAD -o "$RUNNER_TEMP/public-source.tar"
+          python3 scripts/check-public-surface.py --artifact "$RUNNER_TEMP/public-source.tar"
