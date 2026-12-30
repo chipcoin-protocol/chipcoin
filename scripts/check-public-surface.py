@@ -21,8 +21,12 @@ RULE_SOURCES = {'.gitignore', '.dockerignore', 'MANIFEST.in',
                 'docs/public-repository-policy.md'}
 PRIVATE_NAMES = {'agents.md', 'claude.md', 'gemini.md', '.cursorrules', '.clinerules',
                  '.aider.conf.yml', '.aider.conf.yaml', '.roomodes',
-                 'opencode.json', 'opencode.jsonc', 'mempalace.yaml', 'mempalace.yml'}
-PRIVATE_DIRS = {'.codex', '.claude', '.opencode', '.cursor', '.continue', '.aider', '.roo', '.windsurf'}
+                 'opencode.json', 'opencode.jsonc', '.opencode.json', '.opencode.jsonc',
+                 'codex.json', 'codex.yaml', 'claude.local.md', 'agents.override.md',
+                 '.claude.json', '.aider.chat.history.md', '.aider.input.history',
+                 'mempalace.yaml', 'mempalace.yml'}
+PRIVATE_DIRS = {'.codex', '.claude', '.opencode', '.cursor', '.continue', '.aider', '.roo', '.windsurf',
+                '.agents', '.clinerules', '.gemini', '.kilocode', '.goose'}
 OPS = re.compile(r'\bMemPalace\b|\bmempalace_(?:search|get_drawer|add_drawer)\b|\bdrawer_Chipcoin_', re.I)
 LOCAL = re.compile(r'/(?:home|Users)/(?:komarek|claudio|pi)(?:/|\b)|Documents/CODEX', re.I)
 SECRET = re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bAKIA[0-9A-Z]{16}\b')
@@ -53,7 +57,7 @@ def scan_file(source, name, data):
     lower = [x.lower() for x in parts]
     if lower[-1] in PRIVATE_NAMES or any(x in PRIVATE_DIRS for x in lower):
         findings.append(issue(source, name, 'PRIVATE_AGENT_CONFIG'))
-    if path.lower() == '.github/copilot-instructions.md' or '.github/instructions/' in path.lower():
+    if path.lower() == '.github/copilot-instructions.md' or any(x in path.lower() for x in ('.github/instructions/', '.github/prompts/')):
         findings.append(issue(source, name, 'AGENT_INSTRUCTIONS_REVIEW'))
     if INTERNAL_NAME.search(path):
         findings.append(issue(source, name, 'INTERNAL_SESSION_DOCUMENT'))

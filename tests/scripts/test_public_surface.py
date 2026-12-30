@@ -15,7 +15,7 @@ gate = importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
 
 class SurfaceGateTests(unittest.TestCase):
     def test_agent_filename_nested_or_case_cannot_bypass(self):
-        for name in ['AGENTS.md', 'docs/agents.md', '.codex/config.toml', '.opencode/agents/test.md', 'opencode.json']:
+        for name in ['AGENTS.md', 'docs/agents.md', '.codex/config.toml', '.opencode/agents/test.md', 'opencode.json', '.agents/skills/local.md', 'AGENTS.override.md', '.aider.chat.history.md']:
             self.assertTrue(gate.scan_file('fixture', name, b'harmless'))
 
     def test_public_technical_docs_and_ai_disclosure_preserved(self):
