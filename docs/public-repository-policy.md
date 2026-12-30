@@ -1,6 +1,6 @@
 # Public source and release surface
 
-Public repositories contain implementation, reproducible tests, technical specifications, licensing and operator documentation intended for users. Local agent configuration, persistent assistant memory, private prompts, session handoffs, personal machine paths and operational secrets belong outside tracked public source and release artifacts. AI-assisted development may be used; this separation makes no claim of manual-only development or independent security certification.
+Public repositories contain implementation, reproducible tests, technical specifications, licensing and operator documentation intended for users. Local agent configuration, persistent assistant memory, private prompts, session handoffs, personal machine paths and operational secrets belong outside tracked public source and release artifacts. The project uses AI-assisted development tools. This separation makes no claim of manual-only development or independent security certification.
 
 Keep local agent instructions available to development tools but ignored by Git. Never force-add ignored instructions. Removing a tracked file affects future trees, not historical commits, tags, releases or already distributed archives. Published immutable releases must not be rewritten for this policy.
 
