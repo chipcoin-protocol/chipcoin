@@ -24,6 +24,9 @@ if [[ -e "$destination" ]]; then
 fi
 trap 'rm -f -- "$destination"' ERR
 
+# Fail before creating any release payload with unreviewed internal material.
+python3 scripts/check-public-surface.py --ref HEAD
+
 # Include the browser code and its two public, test-only vectors required by
 # tests/wallet. No local .env, wallet, database, or untracked file is archived.
 git archive --format=tar HEAD \
@@ -34,5 +37,6 @@ git archive --format=tar HEAD \
 
 tar -xOzf "$destination" apps/browser-wallet/tests/fixtures/mldsa44-browser-vector-1.json >/dev/null
 tar -xOzf "$destination" apps/browser-wallet/tests/fixtures/pq-vector-1.json >/dev/null
+python3 scripts/check-public-surface.py --artifact "$destination"
 trap - ERR
 printf 'Source archive: %s\n' "$destination"

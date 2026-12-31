@@ -1,7 +1,7 @@
 # Public Mainnet Genesis and RC1 Proposal
 
 Date: 2026-10-19. Status: **approved genesis candidate integrated locally;
-source freeze and deployment are not yet authorized**. MemPalace was consulted.
+source freeze and deployment are not yet authorized**.
 The final consensus audit is
 `docs/public-mainnet-final-consensus-audit-rc1-preparation.md`.
 

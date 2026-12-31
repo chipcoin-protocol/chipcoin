@@ -33,7 +33,7 @@ This release includes:
 
 - existing node databases remain readable
 - no destructive database migration is required
-- schema handling remains additive through startup-time column guards in [`src/chipcoin/storage/db.py`](/home/komarek/Documents/CODEX/Chipcoin-v2/src/chipcoin/storage/db.py)
+- schema handling remains additive through startup-time column guards in [`src/chipcoin/storage/db.py`](../src/chipcoin/storage/db.py)
 - in-place upgrade is supported for existing devnet nodes
 - chain reset is optional, not required for upgrade
 

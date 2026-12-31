@@ -18,10 +18,10 @@ Chrome artifact and passed clean install, mainnet PQ creation, complete restart
 persistence, network switching, API identity fail-closed checks, and secret
 hygiene. `BW-OPS-001` is therefore `PASS`.
 
-MemPalace was consulted before execution. It confirmed the intended temporary
-Firefox loading path, encrypted extension-local storage, stable extension ID,
-and create/import first-use behavior. It contained no prior mainnet
-clean-profile runtime evidence.
+Historical setup guidance described the temporary Firefox loading path,
+encrypted extension-local storage, stable extension ID, and create/import
+first-use behavior. That guidance supplied no prior mainnet clean-profile
+runtime evidence.
 
 ## Artifact Identity
 

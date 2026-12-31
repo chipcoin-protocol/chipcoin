@@ -9,13 +9,18 @@
     "candidate_branch": "rc3-candidate",
     "candidate_worktree_clean": false,
     "candidate_changes": [
-      ".env.devnet.example", ".env.example", "Dockerfile",
+      ".env.devnet.example",
+      ".env.example",
+      "Dockerfile",
       "apps/browser-wallet/package-firefox.sh",
       "apps/browser-wallet/scripts/create-web-ext-sign-config.mjs",
       "apps/browser-wallet/tests/create-web-ext-sign-config.test.mjs",
-      "config/env/.env.example", "docker-compose.yml",
-      "docker/compose/docker-compose.devnet-test.yml", "docs/docker.md",
-      "docs/mainnet-network-ports.md", "docs/node.md",
+      "config/env/.env.example",
+      "docker-compose.yml",
+      "docker/compose/docker-compose.devnet-test.yml",
+      "docs/docker.md",
+      "docs/mainnet-network-ports.md",
+      "docs/node.md",
       "docs/public-mainnet-rc1-gate-runner.md",
       "docs/releases/mainnet-v0.1.2-rc.3-candidate-manifest.json",
       "docs/releases/public-mainnet-launch-gate-catalog.json",
@@ -25,18 +30,28 @@
       "docs/releases/public-mainnet-rc3-post-freeze-validation.md",
       "docs/releases/public-mainnet-rc3-provenance.json",
       "docs/releases/rc-gate-trust-store.json",
-      "docs/releases/rc3-gate-evidence-and-attestation.md", "docs/setup-wizard.md",
-      "docs/testnet-fast-join.md", "docs/testnet.md",
+      "docs/releases/rc3-gate-evidence-and-attestation.md",
+      "docs/setup-wizard.md",
+      "docs/testnet-fast-join.md",
+      "docs/testnet.md",
       "scripts/build-public-mainnet-launch-gate-catalog.py",
       "scripts/build-public-mainnet-rc-gate-catalog.py",
-      "scripts/build-public-mainnet-rc3-gate-plan.py", "scripts/devnet_smoke_test.sh",
-      "scripts/run-public-mainnet-rc-gates.py", "scripts/setup/wizard.py",
-      "src/chipcoin/interfaces/cli.py", "src/chipcoin/interfaces/seed_client.py",
-      "src/chipcoin/node/runtime.py", "tests/config/test_setup_wizard.py",
-      "tests/node/test_cli.py", "tests/node/test_http_api.py",
-      "tests/node/test_mainnet_pq_end_to_end.py", "tests/node/test_runtime_integration.py",
-      "tests/node/test_seed_client.py", "tests/node/test_snapshot_signer_security.py",
-      "tests/node/test_snapshots.py", "tests/scripts/test_public_mainnet_launch_gate_catalog.py",
+      "scripts/build-public-mainnet-rc3-gate-plan.py",
+      "scripts/devnet_smoke_test.sh",
+      "scripts/run-public-mainnet-rc-gates.py",
+      "scripts/setup/wizard.py",
+      "src/chipcoin/interfaces/cli.py",
+      "src/chipcoin/interfaces/seed_client.py",
+      "src/chipcoin/node/runtime.py",
+      "tests/config/test_setup_wizard.py",
+      "tests/node/test_cli.py",
+      "tests/node/test_http_api.py",
+      "tests/node/test_mainnet_pq_end_to_end.py",
+      "tests/node/test_runtime_integration.py",
+      "tests/node/test_seed_client.py",
+      "tests/node/test_snapshot_signer_security.py",
+      "tests/node/test_snapshots.py",
+      "tests/scripts/test_public_mainnet_launch_gate_catalog.py",
       "tests/scripts/test_public_mainnet_rc_gate_catalog.py",
       "tests/scripts/test_public_mainnet_rc_gate_runner.py",
       "tests/wallet/test_mldsa44_browser_interop.py"
@@ -88,13 +103,22 @@
     "historical_or_test_only_pass_promotion": false
   },
   "explorer": {
-    "original_repository": "/home/komarek/Documents/CODEX/chipcoin-central",
+    "original_repository": "[LOCAL_CENTRAL_CHECKOUT]",
     "original_worktree_preserved": true,
     "isolated_copy": "/tmp/chipcoin-central-rc3-identity",
     "branch": "rc3-mainnet-identity",
     "base_commit": "17a19e9e6f5d7b816e4854dd90baf1333085b066",
-    "identity": {"network": "mainnet", "chain_id": "chipcoin-mainnet-1", "genesis_hash": "00000001fb292c1575cc647774e249a7e399b8b2c7b30743bbe9e5090476476d", "network_magic_hex": "c0897c0d"},
-    "test_results": {"passed": 39, "failed": 0, "skipped": 1},
+    "identity": {
+      "network": "mainnet",
+      "chain_id": "chipcoin-mainnet-1",
+      "genesis_hash": "00000001fb292c1575cc647774e249a7e399b8b2c7b30743bbe9e5090476476d",
+      "network_magic_hex": "c0897c0d"
+    },
+    "test_results": {
+      "passed": 39,
+      "failed": 0,
+      "skipped": 1
+    },
     "typecheck": "PASS",
     "production_build": "PASS",
     "commit_created": false,
@@ -114,23 +138,40 @@
     ]
   },
   "central_candidate_paths": [
-    ".env.example", "apps/explorer/README.md", "apps/explorer/package-lock.json",
-    "apps/explorer/package.json", "apps/explorer/src/App.tsx", "apps/explorer/src/api.ts",
-    "apps/explorer/src/schemes.ts", "apps/explorer/src/styles.css", "apps/explorer/src/types.ts",
-    "apps/explorer/tests/api.test.mjs", "apps/explorer/tests/live-mainnet-e2e.test.mjs",
-    "apps/explorer/tests/schemes.test.mjs", "deploy/apache/README.md",
-    "deploy/apache/sites-available/README.md", "deploy/apache/sites-available/api.chipcoinprotocol.com.conf",
+    ".env.example",
+    "apps/explorer/README.md",
+    "apps/explorer/package-lock.json",
+    "apps/explorer/package.json",
+    "apps/explorer/src/App.tsx",
+    "apps/explorer/src/api.ts",
+    "apps/explorer/src/schemes.ts",
+    "apps/explorer/src/styles.css",
+    "apps/explorer/src/types.ts",
+    "apps/explorer/tests/api.test.mjs",
+    "apps/explorer/tests/live-mainnet-e2e.test.mjs",
+    "apps/explorer/tests/schemes.test.mjs",
+    "deploy/apache/README.md",
+    "deploy/apache/sites-available/README.md",
+    "deploy/apache/sites-available/api.chipcoinprotocol.com.conf",
     "deploy/apache/sites-available/bootstrap.chipcoinprotocol.com.conf",
     "deploy/apache/sites-available/explorer.chipcoinprotocol.com.conf",
     "deploy/apache/sites-available/mainnet-api.chipcoinprotocol.com.conf",
     "deploy/apache/sites-available/mainnet-bootstrap.chipcoinprotocol.com.conf",
-    "deploy/bin/build-explorer.sh", "deploy/compose/README.md", "deploy/compose/central-stack.yml",
-    "deploy/compose/mainnet-bootstrap.env.example", "deploy/compose/mainnet-bootstrap.yml",
-    "ops/remote-devnet/tobia/.env.example", "ops/remote-devnet/tobia/README.md",
-    "ops/remote-devnet/tobia/common.sh", "ops/remote-devnet/tobia/import-miner-wallet.sh",
-    "ops/runbooks/bootstrap-service.md", "services/bootstrap-seed/Dockerfile",
-    "services/bootstrap-seed/README.md", "services/bootstrap-seed/src/bootstrap_seed/app.py",
-    "services/bootstrap-seed/src/bootstrap_seed/config.py", "tests/bootstrap_seed/test_app.py",
+    "deploy/bin/build-explorer.sh",
+    "deploy/compose/README.md",
+    "deploy/compose/central-stack.yml",
+    "deploy/compose/mainnet-bootstrap.env.example",
+    "deploy/compose/mainnet-bootstrap.yml",
+    "ops/remote-devnet/tobia/.env.example",
+    "ops/remote-devnet/tobia/README.md",
+    "ops/remote-devnet/tobia/common.sh",
+    "ops/remote-devnet/tobia/import-miner-wallet.sh",
+    "ops/runbooks/bootstrap-service.md",
+    "services/bootstrap-seed/Dockerfile",
+    "services/bootstrap-seed/README.md",
+    "services/bootstrap-seed/src/bootstrap_seed/app.py",
+    "services/bootstrap-seed/src/bootstrap_seed/config.py",
+    "tests/bootstrap_seed/test_app.py",
     "tests/test_network_binding_configs.py"
   ],
   "cross_repository_compatibility": {
@@ -144,21 +185,25 @@
   },
   "remediation_validation": {
     "execution_scope": "isolated_RC3_worktrees_only",
-  "core_global_suite": {
+    "core_global_suite": {
       "command": "./.venv/bin/pytest -q --tb=short",
-    "result": "PASS",
-    "passed": 951,
-    "failed": 0,
-    "command_after_fixture_fix": "./.venv/bin/pytest -q --tb=short",
-    "post_remediation_targeted_tests": {
-      "command": "./.venv/bin/pytest -q --tb=short tests/node/test_cli.py -k wallet_import",
-      "passed": 6,
+      "result": "PASS",
+      "passed": 951,
       "failed": 0,
-      "result": "PASS"
+      "command_after_fixture_fix": "./.venv/bin/pytest -q --tb=short",
+      "post_remediation_targeted_tests": {
+        "command": "./.venv/bin/pytest -q --tb=short tests/node/test_cli.py -k wallet_import",
+        "passed": 6,
+        "failed": 0,
+        "result": "PASS"
+      },
+      "post_remediation_full_suite": "INCLUDED_IN_PASS_ABOVE"
     },
-    "post_remediation_full_suite": "INCLUDED_IN_PASS_ABOVE"
+    "bootstrap_seed_tests": {
+      "command": "PYTHONPATH=services/bootstrap-seed/src python3 -m pytest -q tests",
+      "passed": 23,
+      "failed": 0
     },
-    "bootstrap_seed_tests": {"command": "PYTHONPATH=services/bootstrap-seed/src python3 -m pytest -q tests", "passed": 23, "failed": 0},
     "browser_wallet": {
       "unit_tests_passed": 97,
       "unit_tests_failed": 0,
@@ -168,7 +213,12 @@
       "mldsa_bundle_check": "PASS",
       "firefox_bidi_interop": "PASS"
     },
-    "explorer": {"tests_passed": 39, "tests_skipped": 1, "typecheck": "PASS", "production_build": "PASS"},
+    "explorer": {
+      "tests_passed": 39,
+      "tests_skipped": 1,
+      "typecheck": "PASS",
+      "production_build": "PASS"
+    },
     "formal_gates_promoted": 0,
     "test_only_evidence_promoted": false,
     "active_network_operations": false,
@@ -203,5 +253,16 @@
   "artifact_publication": false,
   "source_freeze": false,
   "tag_created": false,
-  "deployment": false
+  "deployment": false,
+  "public_representation_note": {
+    "original_document_sha256": "bc47ed7272f6cd7dfdbde590632e3a4438155e567933d0d9c08aea320781fc79",
+    "redactions": [
+      {
+        "json_pointer": "/explorer/original_repository",
+        "replacement": "[LOCAL_CENTRAL_CHECKOUT]",
+        "reason": "Personal checkout location only; public representation of historical evidence."
+      }
+    ],
+    "historical_scope": "This is a historical RC3 record. Its recorded validation, source-removal and rotation statuses are not current operational guarantees. This representation asserts neither key rotation nor complete historical non-reuse verification."
+  }
 }

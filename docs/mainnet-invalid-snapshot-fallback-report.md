@@ -20,8 +20,7 @@ then accepted the next canonical block.
 | SQLite integrity | `PASS` |
 | Post-convergence chain continuation | `PASS` |
 
-MemPalace was consulted before execution. Its recorded design decision matches
-the implementation: `auto` mode falls back to `full` after any snapshot
+The recorded bootstrap design matches the implementation: `auto` mode falls back to `full` after any snapshot
 bootstrap failure, while explicit `snapshot` mode fails closed.
 
 ## Production Path
